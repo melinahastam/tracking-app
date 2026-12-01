@@ -2,80 +2,104 @@
 
 # معماری فنی سامانه ردیابی
 
-## اصول طراحی
+## اهداف معماری
 
-این سامانه بر اساس چهار اصل طراحی شده است:
+معماری برای چهار نیاز اصلی طراحی شده است: ادامه کار در پس‌زمینه، تحمل قطعی شبکه، جداسازی اپ از دیتابیس و امکان مشاهده موقعیت روی نقشه بومی. هر لایه فقط مسئولیت محدود خود را دارد و هیچ Secret زیرساختی در موبایل قرار نمی‌گیرد.
 
-1. **تفکیک مسئولیت‌ها:** اپ موبایل فقط مسئول دریافت، صف‌بندی و ارسال موقعیت است؛ Backend مسئول احراز هویت، اعتبارسنجی و ذخیره‌سازی است.
-2. **Offline-first:** هر موقعیت قبل از تلاش برای ارسال، روی دستگاه ثبت می‌شود.
-3. **حداقل دسترسی:** کلیدها و اطلاعات دیتابیس در اپ قرار نمی‌گیرند و اپ تنها با REST API ارتباط دارد.
-4. **قابلیت مشاهده:** وضعیت سرویس، صف و خطاها در Logهای کنترل‌شده قابل بررسی هستند، بدون نمایش جزئیات فنی به راننده.
+## اجزای Mobile
 
-## اجزای Android
+### Compose UI
 
-### رابط کاربری
+UI یک ماشین حالت کوچک دارد:
 
-رابط با Jetpack Compose پیاده‌سازی شده و فقط دو State اصلی دارد:
+- `Unauthenticated`: فرم ورود؛
+- `TrackingStopped`: حساب معتبر با ردیابی خاموش؛
+- `TrackingActive`: نقشه، Marker راننده و کنترل توقف.
 
-- `Unauthenticated`: فرم ورود راننده؛
-- `Tracking`: نمایش وضعیت فعال یا متوقف سرویس.
+UI مالک GPS نیست. فرمان‌ها را به Service می‌دهد و Locationهای تازه را به State نمایشی تبدیل می‌کند.
 
-UI هیچ ارتباط مستقیمی با GPS یا دیتابیس ندارد و فقط فرمان‌های شروع و توقف را به Service ارسال می‌کند.
+### Foreground Location Service
 
-### Foreground Service
+Service در Process اپ اجرا می‌شود اما چرخه آن از Activity مستقل است. وظایف اصلی:
 
-Foreground Service مالک چرخه دریافت موقعیت است. قرارگرفتن این منطق در Service باعث می‌شود بسته‌شدن Activity یا خاموش‌شدن صفحه، دریافت GPS را متوقف نکند. اعلان دائمی نیز شفافیت لازم را برای کاربر و Android فراهم می‌کند.
+1. ثبت GPS و Network Provider؛
+2. کنترل نرخ پذیرش Location؛
+3. ساخت رویداد یکتای محلی؛
+4. درج رویداد در صف SQLite؛
+5. Flush ترتیبی صف به Backend؛
+6. انتشار Location برای Marker نقشه؛
+7. نمایش اعلان دائمی و Stop action.
 
-### صف آفلاین
+### Offline queue
 
-هر نقطه دارای داده‌های زیر است:
+صف SQLite یک مرز پایداری میان GPS و شبکه ایجاد می‌کند. ابتدا داده روی دستگاه نوشته می‌شود و سپس ارسال آغاز خواهد شد. خطاهای شبکه صف را حذف نمی‌کنند. این طراحی تحویل حداقل یک‌بار را فراهم می‌کند و برای تحویل دقیقاً یک‌بار به Unique `event_id` در Backend نیاز دارد.
 
-- شناسه رویداد محلی؛
-- طول و عرض جغرافیایی؛
-- دقت، سرعت و جهت در صورت وجود؛
-- زمان ثبت روی دستگاه؛
-- وضعیت ارسال.
+### Native map
 
-Worker تک‌ریسمانی نقاط را به‌ترتیب ارسال می‌کند. پاسخ موفق یا تعارض ناشی از شناسه تکراری باعث حذف نقطه از صف می‌شود؛ خطای شبکه نقطه را برای Retry نگه می‌دارد.
+نقشه از Neshan Android SDK مبتنی بر MapLibre استفاده می‌کند. MapView داخل Compose میزبانی شده و چرخه حیات آن با Activity هماهنگ است. Texture rendering اجازه می‌دهد کارت وضعیت و کنترل‌ها روی نقشه نمایش داده شوند.
+
+Marker از آخرین Location معتبر ساخته می‌شود. در Updateهای بعدی، همان Marker جابه‌جا می‌شود و از ساخت Annotationهای تکراری جلوگیری خواهد شد.
 
 ## اجزای Backend
 
-### Authentication
+### Flask application
 
-کد پرسنلی در جدول کاربران فعال جست‌وجو می‌شود. پس از اعتبارسنجی، Backend توکنی امضاشده و زمان‌دار صادر می‌کند. شناسه کاربر از Token خوانده می‌شود و از Payload موقعیت پذیرفته نمی‌شود؛ بنابراین کاربر نمی‌تواند نقطه را به نام فرد دیگری ثبت کند.
+Backend چهار مرز مشخص دارد:
 
-### Location ingestion
+- Authentication و صدور Token؛
+- Location ingestion؛
+- Live position projection؛
+- Health monitoring.
 
-Pipeline ثبت موقعیت:
+شناسه کاربر از Token استخراج می‌شود. Payload فقط داده مکانی را حمل می‌کند و اجازه تعیین `user_id` ندارد.
 
-1. بررسی Header احراز هویت؛
-2. Decode و اعتبارسنجی Token؛
-3. تبدیل امن مقادیر عددی؛
-4. کنترل محدوده `latitude` و `longitude`؛
-5. کنترل Timestamp؛
-6. اجرای Query پارامتری؛
-7. Commit تراکنش؛
-8. بازگرداندن شناسه ثبت و زمان دریافت سرور.
+### Gunicorn و systemd
 
-### Data model
+Gunicorn Runtime درخواست‌هاست و چند Worker مستقل Flask را مدیریت می‌کند. `systemd` مالک Process است و Start در Boot و Restart هنگام Failure را انجام می‌دهد. Token secret باید ثابت و از EnvironmentFile مشترک بارگذاری شود تا تمام Workerها امضای یکسانی داشته باشند.
 
-مدل حداقلی شامل `users` و `locations` است. رابطه یک‌به‌چند میان آن‌ها تاریخچه مسیر هر راننده را نگهداری می‌کند. ایندکس ترکیبی روی شناسه کاربر و زمان دریافت، Query آخرین موقعیت و تاریخچه را بهینه می‌کند.
+### SQL Server boundary
+
+فقط Backend به SQL Server متصل می‌شود. اپ Android نه Driver دیتابیس دارد و نه Credential. تمام Queryهای دارای ورودی پارامتری هستند. اتصال از ODBC Driver 18 و حساب سرویس محدود انجام می‌شود.
+
+## جریان ثبت Location
+
+```mermaid
+sequenceDiagram
+    participant D as Android Device
+    participant S as Foreground Service
+    participant Q as SQLite Queue
+    participant A as Flask API
+    participant DB as SQL Server
+    participant M as Neshan Map
+
+    D->>S: GPS / Network location
+    S->>Q: enqueue(event_id, lat, lon, timestamp)
+    S->>M: update marker
+    S->>A: POST location + Bearer token
+    A->>A: verify token and validate payload
+    A->>DB: parameterized INSERT
+    DB-->>A: location_id + received_at
+    A-->>S: 2xx acknowledgement
+    S->>Q: delete acknowledged event
+```
 
 ## مرزهای اعتماد
 
 | مرز | سیاست |
 |---|---|
-| دستگاه راننده | داده ورودی قابل اعتماد فرض نمی‌شود |
-| شبکه | در Production فقط HTTPS |
-| API | اعتبارسنجی Token و Payload در هر درخواست |
-| دیتابیس | حساب اختصاصی با حداقل مجوز موردنیاز |
-| Git | عدم Commit هر نوع Secret یا داده واقعی |
+| دستگاه | داده ورودی قابل اعتماد فرض نمی‌شود |
+| شبکه | محیط عملیاتی باید از VPN یا HTTPS استفاده کند |
+| API | Token و Payload در هر درخواست اعتبارسنجی می‌شوند |
+| دیتابیس | حساب اختصاصی با حداقل مجوز |
+| Build | کلید نقشه و Signing material خارج از Git |
+| Repository | بدون داده واقعی، IP داخلی، Token یا Credential |
 
-## تصمیم‌های آگاهانه
+## تصمیم‌های کلیدی
 
-- فاصله دریافت GPS دقیق و Real-time تضمین نمی‌شود؛ Android بسته به Provider، باتری و شرایط رادیویی زمان‌بندی را مدیریت می‌کند.
-- Foreground Service مصرف باتری بیشتری از Geofencing دارد، اما برای ثبت مسیر پیوسته انتخاب مناسب‌تری است.
-- صف محلی تحویل «حداقل یک‌بار» را فراهم می‌کند؛ برای جلوگیری کامل از رکورد تکراری، Backend باید `event_id` را با Unique Index نگهداری کند.
-- حساب مشترک آزمایشی فقط برای محیط توسعه قابل قبول است؛ نسخه عملیاتی باید سیاست احراز هویت و مدیریت دستگاه مستقل داشته باشد.
+- Foreground Service به‌جای Timer داخل Activity انتخاب شد تا Screen-off ردیابی را قطع نکند.
+- SQLite به‌جای ارسال مستقیم انتخاب شد تا قطعی شبکه باعث حذف مسیر نشود.
+- MapLibre Native به‌جای WebView انتخاب شد تا رندر، Lifecycle و Gestureها بومی باشند.
+- Backend مستقل نگه داشته شد تا تغییر Tracking روی سامانه‌های دیگر سرور اثر نگذارد.
+- UTC در دیتابیس ذخیره می‌شود و تبدیل منطقه زمانی در لایه نمایش انجام خواهد شد.
 
 </div>

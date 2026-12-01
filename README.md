@@ -2,156 +2,264 @@
 
 # 📍 سامانه ردیابی رانندگان
 
-### Android Background Location Tracking · Flask API · SQL Server
+### Native Android Tracking · Offline-first Delivery · Neshan MapLibre · Flask/Gunicorn · SQL Server
 
-[![Android](https://img.shields.io/badge/Android-Kotlin-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
-[![Backend](https://img.shields.io/badge/Backend-Flask-111827?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Android](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![Location](https://img.shields.io/badge/Location-Foreground%20Service-0D8877)](https://developer.android.com/develop/sensors-and-location/location)
+[![Map](https://img.shields.io/badge/Map-Neshan%20MapLibre-0EA5E9)](https://platform.neshan.org/)
+[![Backend](https://img.shields.io/badge/Backend-Flask%20%2B%20Gunicorn-111827?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![Database](https://img.shields.io/badge/Database-SQL%20Server-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
-[![Architecture](https://img.shields.io/badge/Architecture-Offline--first-0F766E)](#-معماری-سامانه)
-[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-E11D48)](LICENSE.md)
+[![Architecture](https://img.shields.io/badge/Architecture-Offline--first-F59E0B)](#-معماری-سطح-بالا)
 
-**یک نمونه‌کار فنی از طراحی و پیاده‌سازی سامانه ثبت موقعیت رانندگان در پس‌زمینه**
+**مطالعه موردی طراحی و پیاده‌سازی یک سامانه ردیابی عملیاتی برای ناوگان توزیع و ویزیت**
 
-<img src="docs/app-preview.svg" width="760" alt="نمای رابط کاربری سامانه ردیابی رانندگان" />
+<img src="docs/app-preview.svg" width="1100" alt="صفحه ورود، وضعیت ردیابی و نقشه زنده راننده" />
 
 </div>
 
 <div dir="rtl" align="right">
 
-## نمای کلی
+## مسئله‌ای که حل شد
 
-این سامانه برای دریافت موقعیت جغرافیایی رانندگان از گوشی اندرویدی و ارسال امن آن به یک Backend مستقل طراحی شده است. اپلیکیشن پس از احراز هویت راننده، با استفاده از یک **Foreground Service** در پس‌زمینه فعال می‌ماند، نقاط GPS را در بازه‌های زمانی کنترل‌شده دریافت می‌کند و آن‌ها را در SQL Server ثبت می‌کند.
+هدف، ساخت یک اپ مستقل اندرویدی بود که راننده یا ویزیتور با شناسه پرسنلی خود وارد شود، ردیابی را آگاهانه فعال کند و موقعیت دستگاه حتی هنگام خاموش‌بودن صفحه برای Backend ارسال شود. سامانه باید با شبکه ناپایدار موبایل سازگار باشد، به دیتابیس سازمانی متصل شود، روی سرور لینوکس به‌صورت دائمی اجرا شود و موقعیت فعلی راننده را روی نقشه بومی نشان نمایش دهد.
 
-معماری به‌صورت **Offline-first** طراحی شده است؛ بنابراین قطع موقت شبکه باعث ازدست‌رفتن نقاط نمی‌شود. موقعیت‌های ارسال‌نشده در صف محلی دستگاه باقی می‌مانند و پس از برقراری ارتباط، به‌ترتیب برای سرور ارسال می‌شوند.
+نتیجه، یک Pipeline کامل از GPS تا SQL Server است که در آن اپ موبایل هیچ دسترسی مستقیمی به دیتابیس ندارد و تمام ارتباطات از یک API مستقل عبور می‌کنند.
 
-## قابلیت‌های پیاده‌سازی‌شده
+## قابلیت‌های تحویل‌شده
 
-| بخش | قابلیت |
-|---|---|
-| اپ اندروید | توسعه Native با Kotlin و Jetpack Compose |
-| اجرای پس‌زمینه | Foreground Service همراه با اعلان دائمی سیستم |
-| دریافت موقعیت | ترکیب GPS و Network Provider با کنترل نرخ نمونه‌برداری |
-| احراز هویت | ورود با کد پرسنلی و دریافت توکن امضاشده |
-| پایداری ارتباط | صف محلی و ارسال مجدد نقاط پس از بازگشت شبکه |
-| Backend | REST API مستقل با Flask و اعتبارسنجی ورودی‌ها |
-| دیتابیس | ثبت تاریخچه موقعیت و ارتباط هر نقطه با شناسه کاربر |
-| رابط کاربری | رابط فارسی، راست‌چین و مینیمال برای استفاده راننده |
-| کنترل کاربر | شروع و توقف شفاف ردیابی از داخل اپ و اعلان اندروید |
-| امنیت | Query پارامتری، تنظیمات محیطی و عدم نگهداری Secret در سورس |
+- [x] اپ Native اندروید با Kotlin و Jetpack Compose
+- [x] رابط فارسی، راست‌چین و بهینه‌شده برای راننده
+- [x] ورود مبتنی بر شناسه پرسنلی و نشست Token-based
+- [x] دریافت موقعیت از GPS و Network Provider
+- [x] ادامه ردیابی با Foreground Service هنگام خاموش‌شدن صفحه
+- [x] اعلان دائمی Android و کنترل روشن/خاموش ردیابی
+- [x] صف محلی Offline-first برای جلوگیری از حذف نقاط هنگام قطعی شبکه
+- [x] Retry مرتب نقاط ارسال‌نشده پس از برقراری ارتباط
+- [x] API مستقل Flask برای Login، ثبت Location، Health و Live Position
+- [x] اجرای Production-style با Gunicorn روی Linux
+- [x] اجرای دائمی و بازیابی سرویس با systemd
+- [x] اتصال ODBC به Microsoft SQL Server و دیتابیس Tracking مستقل
+- [x] ارتباط شناسه Tracking با شناسه پرسنلی/ویزیتور
+- [x] نقشه بومی نشان بر پایه MapLibre Native
+- [x] Marker واقعی موقعیت راننده و دنبال‌کردن تغییرات GPS روی نقشه
+- [x] جداسازی Secretها، آدرس‌ها و تنظیمات محیطی از سورس
 
-## معماری سامانه
+## Stack فنی
+
+| لایه | فناوری | مسئولیت |
+|---|---|---|
+| Mobile UI | Kotlin · Jetpack Compose | ورود، وضعیت ردیابی، کنترل سرویس و نمایش نقشه |
+| Background Tracking | Android Foreground Service | دریافت Location مستقل از Activity و صفحه نمایش |
+| Local Persistence | SQLite | صف نقاط GPS و بازیابی پس از قطعی شبکه |
+| Native Map | Neshan MapLibre Android SDK | رندر نقشه، Marker راننده و حرکت دوربین |
+| API | Python · Flask | احراز هویت، اعتبارسنجی و ثبت موقعیت |
+| WSGI Runtime | Gunicorn | مدیریت Workerها و درخواست‌های هم‌زمان |
+| Process Manager | systemd | اجرای دائمی، Start هنگام Boot و Restart هنگام خطا |
+| Database | Microsoft SQL Server | کاربران، تاریخچه موقعیت و Query آخرین وضعیت |
+| Linux Integration | ODBC Driver 18 | ارتباط امن Backend با SQL Server |
+
+## معماری سطح بالا
 
 </div>
 
 ```mermaid
 flowchart LR
-    A[Android Device] --> B[Foreground Location Service]
-    B --> C[(Offline Queue)]
-    C --> D[Authenticated HTTPS API]
-    D --> E[Validation & Token Verification]
-    E --> F[(SQL Server)]
-    F --> G[Live Tracking / History]
+    subgraph Mobile[Android Driver App]
+        UI[Compose UI]
+        GPS[GPS + Network Provider]
+        FGS[Foreground Location Service]
+        QUEUE[(SQLite Offline Queue)]
+        MAP[Neshan MapLibre]
+        MARKER[Live Driver Marker]
+    end
 
-    style A fill:#E4F7EC,stroke:#0F766E,color:#111827
-    style B fill:#CCFBF1,stroke:#0F766E,color:#111827
-    style C fill:#FEF3C7,stroke:#D97706,color:#111827
-    style D fill:#DBEAFE,stroke:#2563EB,color:#111827
-    style E fill:#EDE9FE,stroke:#7C3AED,color:#111827
-    style F fill:#FEE2E2,stroke:#DC2626,color:#111827
-    style G fill:#F1F5F9,stroke:#475569,color:#111827
+    subgraph Server[Linux Tracking Service]
+        SYS[systemd]
+        GUNI[Gunicorn Workers]
+        API[Flask REST API]
+        VALIDATE[Auth + Validation]
+    end
+
+    subgraph Data[Data Layer]
+        USERS[(users)]
+        LOCATIONS[(locations)]
+    end
+
+    UI --> FGS
+    GPS --> FGS
+    FGS --> QUEUE
+    FGS --> MAP
+    MAP --> MARKER
+    QUEUE -->|Bearer Token + JSON| GUNI
+    SYS --> GUNI
+    GUNI --> API
+    API --> VALIDATE
+    VALIDATE --> USERS
+    VALIDATE --> LOCATIONS
+
+    style Mobile fill:#ecfdf5,stroke:#0d8877,color:#102522
+    style Server fill:#eff6ff,stroke:#2563eb,color:#102522
+    style Data fill:#fff7ed,stroke:#f59e0b,color:#102522
 ```
 
 <div dir="rtl" align="right">
 
-### جریان داده
+### دو مسیر مستقل داده
 
-1. راننده با کد پرسنلی وارد اپ می‌شود.
-2. Backend وضعیت فعال‌بودن حساب را بررسی و یک توکن زمان‌دار صادر می‌کند.
-3. سرویس Foreground اندروید دریافت موقعیت را مستقل از صفحه اپ ادامه می‌دهد.
-4. هر نقطه ابتدا با یک شناسه محلی وارد صف دستگاه می‌شود.
-5. در صورت دسترسی به Backend، نقاط با توکن احراز هویت ارسال می‌شوند.
-6. Backend مختصات، محدوده طول و عرض جغرافیایی و زمان ثبت را اعتبارسنجی می‌کند.
-7. داده با Query پارامتری در SQL Server ذخیره می‌شود.
-8. نقاط تأییدشده از صف دستگاه حذف می‌شوند؛ نقاط ناموفق برای Retry باقی می‌مانند.
+سامانه عمداً نمایش نقشه و ذخیره سروری را از یکدیگر جدا می‌کند:
 
-## طراحی اپ اندروید
+1. **مسیر نمایش محلی:** موقعیت تازه از Service به UI می‌رسد؛ Marker روی MapLibre جابه‌جا و دوربین روی راننده متمرکز می‌شود.
+2. **مسیر ماندگاری:** همان نقطه ابتدا در SQLite صف می‌شود و سپس با Token برای API فرستاده می‌شود. فقط پاسخ موفق سرور باعث حذف نقطه از صف خواهد شد.
 
-رابط اپ عمداً ساده نگه داشته شده است تا راننده با کمترین تعامل بتواند عملیات را انجام دهد:
+این جداسازی باعث می‌شود کندی یا قطعی Backend، تجربه نقشه راننده را متوقف نکند و در عین حال داده ثبت‌نشده از بین نرود.
 
-- صفحه ورود شامل کد پرسنلی، رمز عبور و یک اقدام اصلی است.
-- بعد از ورود، وضعیت ردیابی با نشان رنگی و پیام قابل‌فهم نمایش داده می‌شود.
-- جزئیات فنی مانند مختصات خام، صف داخلی و آدرس API از راننده پنهان هستند.
-- توقف و فعال‌سازی مجدد ردیابی بدون خروج از حساب امکان‌پذیر است.
-- وضعیت فعال‌بودن سرویس توسط اعلان دائمی Android قابل مشاهده است.
+## چرخه Location در اندروید
 
-## طراحی Backend
+```mermaid
+stateDiagram-v2
+    [*] --> LoggedOut
+    LoggedOut --> Authenticated: Personnel login
+    Authenticated --> TrackingStopped
+    TrackingStopped --> TrackingActive: Start tracking
+    TrackingActive --> LocationQueued: New GPS fix
+    LocationQueued --> Sending: Network available
+    Sending --> TrackingActive: Server acknowledged
+    Sending --> LocationQueued: Timeout / network failure
+    TrackingActive --> TrackingStopped: Stop tracking
+    TrackingStopped --> LoggedOut: Logout
+```
 
-Backend از اپلیکیشن‌های دیگر سازمان مستقل است و مسئولیت‌های محدودی دارد:
+### Foreground Service
 
-| Endpoint نمونه | مسئولیت |
+منطق GPS در Activity قرار نگرفته است. یک Foreground Service مالک چرخه Location است و با اعلان دائمی به Android اعلام می‌کند که ردیابی یک عملیات آگاهانه و فعال است. این تصمیم باعث می‌شود خاموش‌شدن صفحه یا جابه‌جایی کاربر میان اپ‌ها، چرخه دریافت موقعیت را متوقف نکند.
+
+Service از دو Provider استفاده می‌کند:
+
+- `GPS_PROVIDER` برای دقت بالاتر در فضای باز؛
+- `NETWORK_PROVIDER` برای Fix سریع‌تر یا محیط‌های با دید محدود ماهواره‌ای.
+
+نرخ ثبت به‌صورت کنترل‌شده تنظیم شده است تا تعادل قابل قبولی میان دقت مسیر، مصرف باتری و حجم داده برقرار شود. زمان دقیق Callback توسط Android و شرایط رادیویی دستگاه تعیین می‌شود و یک Timer قطعی Real-time نیست.
+
+## طراحی Offline-first
+
+شبکه موبایل قابل اعتماد فرض نشده است. هر نقطه پیش از ارسال شامل یک شناسه رویداد محلی، مختصات، Timestamp، دقت، سرعت و جهت است و ابتدا در SQLite قرار می‌گیرد.
+
+| رخداد | رفتار |
 |---|---|
-| `POST /api/tracking/login` | بررسی کاربر فعال و صدور توکن |
-| `POST /api/tracking/location` | اعتبارسنجی و ثبت نقطه GPS |
-| `GET /api/tracking/live` | دریافت آخرین موقعیت کاربران فعال |
-| `GET /api/tracking/health` | بررسی سلامت API و اتصال دیتابیس |
+| اینترنت در دسترس | نقطه از صف برای API ارسال می‌شود |
+| Timeout یا قطع شبکه | نقطه در صف باقی می‌ماند |
+| پاسخ موفق | نقطه تأییدشده حذف می‌شود |
+| Token نامعتبر | ارسال متوقف و نیاز به ورود مجدد اعلام می‌شود |
+| بازگشت شبکه | نقاط معوق به ترتیب زمانی Retry می‌شوند |
 
-جزئیات بیشتر در [مستند معماری](docs/ARCHITECTURE.md) قرار دارد.
+این الگو تحویل **حداقل یک‌بار** را فراهم می‌کند. در نسخه Production، `event_id` باید در Backend نیز Unique باشد تا Retry یک درخواست به ثبت تکراری منجر نشود.
 
-## راهبرد پایداری و Offline-first
+## نقشه بومی نشان و Marker راننده
 
-ارسال مستقیم GPS بدون صف محلی در شبکه‌های موبایل قابل اعتماد نیست. در این پروژه هر نقطه قبل از ارسال روی دستگاه نگهداری می‌شود. تنها پس از دریافت پاسخ موفق از سرور حذف خواهد شد. این طراحی سه مزیت اصلی دارد:
+پیاده‌سازی نقشه از SDK وب و WebView مستقل است و از SDK بومی نشان مبتنی بر MapLibre استفاده می‌کند. MapView در Compose از طریق AndroidView میزبانی می‌شود و برای هم‌زیستی صحیح با Overlayهای Compose در حالت Texture rendering قرار گرفته است.
 
-- جلوگیری از ازدست‌رفتن مسیر در زمان قطعی اینترنت؛
-- کنترل Retry بدون مسدودکردن Thread رابط کاربری؛
-- امکان مشاهده تعداد نقاط معوق برای عیب‌یابی داخلی.
+جریان به‌روزرسانی Marker:
 
-## ملاحظات امنیتی
+```text
+LocationManager
+    → Foreground Service
+    → App-scoped location event
+    → Compose state
+    → MapLibre Marker position
+    → Animated camera follow
+```
 
-- اطلاعات اتصال دیتابیس فقط از Environment Variable خوانده می‌شوند.
-- هیچ رمز، IP داخلی، توکن یا کلید امضایی در این مخزن وجود ندارد.
-- درخواست ثبت موقعیت بدون Bearer Token معتبر پذیرفته نمی‌شود.
-- همه Queryهای ورودی‌دار به‌صورت پارامتری اجرا می‌شوند.
-- زمان‌های بسیار قدیمی یا آینده و مختصات خارج از محدوده رد می‌شوند.
-- برای محیط عملیاتی، HTTPS و حساب دیتابیس با حداقل سطح دسترسی الزامی است.
+هنگام ورود به صفحه نقشه، آخرین Location معتبر دستگاه برای نمایش سریع Marker استفاده می‌شود. هر Fix جدید، مختصات Marker را تغییر می‌دهد و دوربین با انیمیشن کنترل‌شده روی راننده قرار می‌گیرد. جزئیات بیشتر در [مستند نقشه موبایل](docs/MOBILE-MAP.md) آمده است.
 
-## ساختار این مخزن
+## Backend و API
+
+Backend از سایر سامانه‌های سازمانی جداست و سطح مسئولیت کوچکی دارد:
+
+| Endpoint مفهومی | مسئولیت |
+|---|---|
+| `POST /api/tracking/login` | بررسی کاربر فعال و صدور Token زمان‌دار |
+| `POST /api/tracking/location` | اعتبارسنجی، ثبت Location و برگرداندن شناسه ثبت |
+| `GET /api/tracking/live` | دریافت آخرین موقعیت کاربران فعال برای مصرف مدیریتی |
+| `GET /api/tracking/health` | Health Check سرویس و وابستگی دیتابیس |
+
+شناسه کاربر از Token استخراج می‌شود و از Payload موقعیت پذیرفته نمی‌شود؛ بنابراین یک Client نمی‌تواند صرفاً با تغییر JSON، Location را به نام کاربر دیگری ثبت کند. Queryهای ورودی‌دار نیز پارامتری هستند.
+
+## استقرار روی Linux
+
+Backend در یک مسیر و Virtual Environment مستقل مستقر شده است تا سرویس‌های دیگر سرور تحت تأثیر قرار نگیرند.
+
+```mermaid
+flowchart TD
+    BOOT[Linux Boot] --> SYSTEMD[driver-tracking.service]
+    SYSTEMD --> GUNICORN[Gunicorn master]
+    GUNICORN --> W1[Worker 1]
+    GUNICORN --> W2[Worker 2]
+    GUNICORN --> W3[Worker 3]
+    W1 --> FLASK[Flask application]
+    W2 --> FLASK
+    W3 --> FLASK
+    FLASK --> ODBC[ODBC Driver 18]
+    ODBC --> SQL[(SQL Server / Track DB)]
+```
+
+`systemd` مسئول Start خودکار و بازیابی فرآیند است؛ Gunicorn درخواست‌های هم‌زمان را میان Workerها توزیع می‌کند؛ Flask منطق API را اجرا می‌کند و ODBC تنها مسیر دسترسی Backend به SQL Server است. راهنمای کامل در [استقرار و عملیات](docs/DEPLOYMENT.md) قرار دارد.
+
+## مدل داده
+
+مدل حداقلی از دو موجودیت اصلی تشکیل می‌شود:
+
+- `users`: شناسه Tracking، کد پرسنلی، نام نمایشی، نقش و وضعیت فعال؛
+- `locations`: شناسه کاربر، طول و عرض جغرافیایی، زمان ثبت دستگاه و زمان دریافت سرور.
+
+در سناریوی سازمانی، شناسه کاربر Tracking با شناسه ویزیتور هم‌تراز می‌شود تا Location بدون جدول واسط اضافی به موجودیت عملیاتی مربوط باشد. جزئیات واقعی Schema، نام سرورها و Migrationهای داخلی در مخزن عمومی قرار نگرفته‌اند.
+
+## امنیت و حریم خصوصی
+
+- اپ موبایل هیچ Credential دیتابیسی ندارد.
+- Secretها و کلیدهای نقشه از Environment زمان Build/Deploy تأمین می‌شوند.
+- فایل‌های `.env`، Keystore، APK، لاگ و دیتابیس محلی در Git Ignore قرار دارند.
+- موقعیت فقط پس از اقدام صریح راننده و در وضعیت Tracking Active ثبت می‌شود.
+- Token در تمام درخواست‌های ثبت Location اعتبارسنجی می‌شود.
+- مختصات خارج از محدوده و Timestamp نامعتبر رد می‌شوند.
+- برای دسترسی خارج شبکه سازمان، VPN یا HTTPS و سیاست احراز هویت عملیاتی ضروری است.
+- تصاویر این مخزن نمایشی‌اند و شامل نام یا موقعیت واقعی کارکنان نیستند.
+
+## ساختار مخزن عمومی
 
 ```text
 tracking-app/
 ├── docs/
 │   ├── ARCHITECTURE.md
+│   ├── DEPLOYMENT.md
+│   ├── MOBILE-MAP.md
 │   └── app-preview.svg
 ├── samples/
 │   ├── android/TrackingForegroundService.sample.kt
 │   ├── backend/tracking_api.sample.py
 │   └── database/schema.example.sql
 ├── .env.example
-├── .gitignore
-├── LICENSE.md
 ├── SECURITY.md
+├── LICENSE.md
 └── README.md
 ```
 
-## نمونه‌کدها
+نمونه‌های پوشه `samples` صرفاً برای نمایش قراردادها و الگوهای معماری هستند و جایگزین پیاده‌سازی محصول، تنظیمات زیرساخت یا Migrationهای واقعی نیستند.
 
-نمونه‌های پوشه `samples` از الگوهای واقعی همین پروژه استخراج و عمداً ناقص شده‌اند. این فایل‌ها برای توضیح معماری هستند و بدون اجزای خصوصی پروژه قابل Build یا Deploy نیستند.
+## ملاحظات Production
 
-## وضعیت و ادامه مسیر
+این پیاده‌سازی هسته فنی ردیابی را پوشش می‌دهد. برای Rollout گسترده ناوگان، سیاست‌های زیر باید در محیط مقصد تکمیل شوند:
 
-- [x] احراز هویت راننده
-- [x] دریافت GPS در Foreground Service
-- [x] صف آفلاین و Retry
-- [x] ذخیره تاریخچه موقعیت در SQL Server
-- [x] رابط فارسی و راست‌چین
-- [ ] استقرار عمومی Backend پشت HTTPS
-- [ ] تعریف شناسه یکتای سمت سرور برای Idempotency کامل
-- [ ] اتصال سفارش‌ها به موقعیت راننده
-- [ ] تشخیص ورود راننده به شعاع سفارش (Geofencing)
-- [ ] داشبورد مدیریتی زنده و گزارش تاریخچه مسیر
+- Release signing و نگهداری امن Keystore؛
+- VPN یا TLS termination برای ارتباط خارج شبکه داخلی؛
+- حساب SQL با حداقل سطح دسترسی؛
+- Idempotency سراسری با `event_id` یکتا؛
+- مدیریت انقضا و ابطال نشست‌ها؛
+- Monitoring، Alerting، Backup و Data retention؛
+- تست میدانی چنددستگاهی روی برندها و نسخه‌های مختلف Android.
 
-## مالکیت معنوی
+## مالکیت و استفاده
 
-این مخزن یک Portfolio فنی است و تحت مجوز متن‌باز منتشر نشده است. مشاهده مخزن به‌معنای اعطای اجازه برای کپی، استفاده تجاری، بازنشر یا ساخت محصول مشتق‌شده نیست. برای جزئیات، [LICENSE.md](LICENSE.md) را مطالعه کنید.
+این مخزن با هدف ارائه معماری، تصمیم‌های مهندسی و نمونه‌های محدود ایجاد شده است. شرایط استفاده و بازنشر در [LICENSE.md](LICENSE.md) مشخص شده و گزارش آسیب‌پذیری باید مطابق [SECURITY.md](SECURITY.md) انجام شود.
 
 </div>
 
@@ -159,6 +267,8 @@ tracking-app/
 
 <div align="center">
 
-Designed and engineered as a privacy-aware, offline-first tracking platform.
+**Built as a privacy-aware, offline-first driver tracking platform.**
+
+Kotlin · Compose · Foreground Service · SQLite · Neshan MapLibre · Flask · Gunicorn · systemd · SQL Server
 
 </div>

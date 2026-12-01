@@ -1,44 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
-  <title id="title">Driver tracking mobile application preview</title>
-  <desc id="desc">Two mobile screens showing Persian login and active tracking states.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">پیش‌نمایش اپلیکیشن ردیابی رانندگان</title>
+  <desc id="desc">سه صفحه ورود، توقف ردیابی و نقشه فعال با نشانگر راننده</desc>
   <defs>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.18"/>
-    </filter>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ecfdf5"/>
-      <stop offset="1" stop-color="#eff6ff"/>
-    </linearGradient>
+    <linearGradient id="pageBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f4f1"/><stop offset=".5" stop-color="#f8fafc"/><stop offset="1" stop-color="#eaf1f8"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#102522" flood-opacity=".16"/></filter>
+    <clipPath id="phone1"><rect x="90" y="54" width="340" height="650" rx="42"/></clipPath>
+    <clipPath id="phone2"><rect x="550" y="54" width="340" height="650" rx="42"/></clipPath>
+    <clipPath id="phone3"><rect x="1010" y="54" width="340" height="650" rx="42"/></clipPath>
   </defs>
-  <rect width="1200" height="560" rx="32" fill="url(#bg)"/>
-  <circle cx="108" cy="92" r="68" fill="#99f6e4" opacity=".5"/>
-  <circle cx="1100" cy="475" r="105" fill="#bfdbfe" opacity=".45"/>
+  <rect width="1440" height="760" rx="34" fill="url(#pageBg)"/><circle cx="110" cy="100" r="92" fill="#99f6e4" opacity=".28"/><circle cx="1330" cy="670" r="130" fill="#bfdbfe" opacity=".32"/>
 
-  <g filter="url(#shadow)">
-    <rect x="210" y="42" width="300" height="476" rx="40" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
-    <rect x="326" y="57" width="68" height="8" rx="4" fill="#cbd5e1"/>
-    <text x="468" y="138" font-family="Tahoma, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="end" fill="#0f172a">ردیاب مسیر</text>
-    <text x="468" y="168" font-family="Tahoma, Arial, sans-serif" font-size="14" text-anchor="end" fill="#64748b">برای شروع کار وارد حساب خود شوید</text>
-    <rect x="244" y="201" width="232" height="66" rx="14" fill="#fff" stroke="#94a3b8"/>
-    <text x="454" y="241" font-family="Tahoma, Arial, sans-serif" font-size="15" text-anchor="end" fill="#475569">کد پرسنلی</text>
-    <rect x="244" y="282" width="232" height="66" rx="14" fill="#fff" stroke="#94a3b8"/>
-    <text x="454" y="322" font-family="Tahoma, Arial, sans-serif" font-size="15" text-anchor="end" fill="#475569">رمز عبور</text>
-    <rect x="244" y="374" width="232" height="58" rx="14" fill="#0f766e"/>
-    <text x="360" y="409" font-family="Tahoma, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">ورود و شروع ردیابی</text>
+  <g filter="url(#shadow)"><rect x="90" y="54" width="340" height="650" rx="42" fill="#f3f8f6" stroke="#d5e0dc" stroke-width="2"/></g>
+  <g clip-path="url(#phone1)" font-family="Tahoma, Arial, sans-serif">
+    <rect x="90" y="54" width="340" height="225" rx="42" fill="#0d7f70"/><rect x="354" y="88" width="54" height="54" rx="17" fill="#fff" opacity=".17"/>
+    <path d="M381 103c-8 0-14 6-14 14 0 11 14 24 14 24s14-13 14-24c0-8-6-14-14-14z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="381" cy="117" r="4" fill="none" stroke="#fff" stroke-width="2.4"/>
+    <text x="397" y="205" font-size="29" font-weight="700" text-anchor="end" fill="#fff">ردیاب مسیر</text><text x="397" y="235" font-size="13" text-anchor="end" fill="#fff" opacity=".9">برای شروع کار وارد حساب خود شوید</text>
+    <rect x="112" y="250" width="296" height="332" rx="28" fill="#fff"/><text x="381" y="298" font-size="12" text-anchor="end" fill="#40504c">کد پرسنلی</text>
+    <rect x="132" y="310" width="256" height="58" rx="14" fill="#f8fbfa" stroke="#0d8877" stroke-width="2"/><text x="366" y="346" font-size="14" text-anchor="end" fill="#87938f">کد پرسنلی خود را وارد کنید</text>
+    <text x="381" y="403" font-size="12" text-anchor="end" fill="#40504c">رمز عبور</text><rect x="132" y="415" width="256" height="58" rx="14" fill="#fff" stroke="#b8c6c2"/><text x="366" y="451" font-size="14" text-anchor="end" fill="#87938f">کد پرسنلی خود را وارد کنید</text>
+    <rect x="132" y="493" width="256" height="56" rx="14" fill="#0d8877"/><text x="260" y="528" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">ورود و شروع ردیابی</text><text x="260" y="570" font-size="11" text-anchor="middle" fill="#657773">ورود امن با شناسه پرسنلی</text>
+    <text x="260" y="672" font-size="10" text-anchor="middle" fill="#657773">LOGIN · AUTHENTICATED SESSION</text>
   </g>
 
-  <g filter="url(#shadow)">
-    <rect x="690" y="42" width="300" height="476" rx="40" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
-    <rect x="806" y="57" width="68" height="8" rx="4" fill="#cbd5e1"/>
-    <circle cx="840" cy="178" r="54" fill="#dcfce7"/>
-    <circle cx="840" cy="178" r="14" fill="#16a05d"/>
-    <text x="840" y="268" font-family="Tahoma, Arial, sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#0f172a">ردیابی فعال است</text>
-    <text x="840" y="303" font-family="Tahoma, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#0f766e">راننده نمونه</text>
-    <rect x="724" y="330" width="232" height="64" rx="18" fill="#e8eef2"/>
-    <text x="840" y="368" font-family="Tahoma, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#475569">موقعیت با موفقیت ارسال شد</text>
-    <rect x="724" y="419" width="232" height="54" rx="14" fill="none" stroke="#dc2626" stroke-width="2"/>
-    <text x="840" y="452" font-family="Tahoma, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#dc2626">توقف ردیابی</text>
+  <g filter="url(#shadow)"><rect x="550" y="54" width="340" height="650" rx="42" fill="#f3f8f6" stroke="#d5e0dc" stroke-width="2"/></g>
+  <g clip-path="url(#phone2)" font-family="Tahoma, Arial, sans-serif">
+    <circle cx="720" cy="223" r="64" fill="#ffeed1"/><circle cx="720" cy="223" r="43" fill="#ffa313"/><rect x="707" y="207" width="7" height="32" rx="3.5" fill="#fff"/><rect x="726" y="207" width="7" height="32" rx="3.5" fill="#fff"/>
+    <text x="720" y="326" font-size="25" font-weight="700" text-anchor="middle" fill="#102522">ردیابی متوقف است</text><text x="720" y="361" font-size="16" font-weight="600" text-anchor="middle" fill="#0d8877">راننده نمونه</text>
+    <rect x="579" y="397" width="282" height="92" rx="18" fill="#fff" stroke="#d1deda"/><circle cx="830" cy="426" r="8" fill="none" stroke="#d78600" stroke-width="1.7"/><text x="830" y="430" font-size="10" text-anchor="middle" fill="#d78600">i</text>
+    <text x="720" y="438" font-size="12" text-anchor="middle" fill="#40504c">تا زمان فعال‌شدن ردیابی، مسیر</text><text x="720" y="462" font-size="12" text-anchor="middle" fill="#40504c">روی دستگاه ثبت و ارسال نمی‌شود.</text>
+    <rect x="579" y="590" width="282" height="58" rx="15" fill="#0d8877"/><text x="720" y="626" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">فعال‌کردن ردیابی</text><text x="720" y="676" font-size="13" text-anchor="middle" fill="#40504c">خروج از حساب</text>
   </g>
 
-  <text x="600" y="535" font-family="Inter, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#64748b" letter-spacing="2">OFFLINE-FIRST · BACKGROUND LOCATION · SECURE API</text>
+  <g filter="url(#shadow)"><rect x="1010" y="54" width="340" height="650" rx="42" fill="#e9eee9" stroke="#d5e0dc" stroke-width="2"/></g>
+  <g clip-path="url(#phone3)" font-family="Tahoma, Arial, sans-serif">
+    <rect x="1010" y="54" width="340" height="650" fill="#e7ebe4"/><path d="M1000 190L1370 130M1000 350L1375 298M1015 520L1370 472" stroke="#fff" stroke-width="13"/><path d="M1080 40L1115 720M1240 40L1215 720M1320 90L1280 710" stroke="#fff" stroke-width="11"/>
+    <path d="M1012 420C1085 395 1138 330 1170 350S1238 438 1290 410 1344 330 1362 300" fill="none" stroke="#ffc0ae" stroke-width="7"/>
+    <rect x="1030" y="74" width="300" height="95" rx="22" fill="#fff"/><text x="1305" y="107" font-size="10" text-anchor="end" fill="#70807c">ویزیتور</text><text x="1305" y="137" font-size="17" font-weight="700" text-anchor="end" fill="#102522">راننده نمونه</text>
+    <rect x="1048" y="94" width="112" height="43" rx="20" fill="#e0f4ed"/><circle cx="1070" cy="115" r="6" fill="#17a36b"/><text x="1142" y="120" font-size="12" font-weight="700" text-anchor="end" fill="#0d8877">در حال ردیابی</text>
+    <polyline points="1062,585 1110,532 1143,466 1118,420 1170,382 1212,340 1267,309" fill="none" stroke="#0d8877" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1267" cy="309" r="18" fill="#0d8877" opacity=".18"/><circle cx="1267" cy="309" r="10" fill="#0d8877" stroke="#fff" stroke-width="4"/>
+    <rect x="1030" y="626" width="300" height="55" rx="15" fill="#fff" stroke="#d6cbd8" stroke-width="1.5"/><text x="1180" y="660" font-size="15" font-weight="700" text-anchor="middle" fill="#b05b00">توقف ردیابی</text>
+  </g>
+  <text x="720" y="738" font-family="Inter, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#60736e" letter-spacing="2.4">KOTLIN · BACKGROUND GPS · OFFLINE QUEUE · NESHAN MAPLIBRE · FLASK · SQL SERVER</text>
 </svg>
